@@ -5,6 +5,7 @@
 The window starts in January 2015, the year American Airlines and US Airways moved onto one operating certificate, the last merger among the legacy network carriers, which gives ten complete years after the last major carrier integration; it runs to the latest month the Bureau of Transportation Statistics has published (July 2026). Every row in it is used, 74,201,388 scheduled flights of 20 reporting carriers, with nothing sampled. Two sources are narrower than the flights and say so: hourly weather is pulled at the FAA's Core 30 airports rather than at every airport (the free weather tier cannot carry every airport for the window in a day; the weather estimate uses flights between two of them), and the FAA registry join covers 90.1% of flights. Mandatory steps not yet done: 18 (numbered as in the checklist below); the build is not called complete until that list is empty.
 
 - **The story:** https://mekala27-45.github.io/turnaround/
+- **[Gatefold](gatefold/README.md)** lets you assign gates to a fictional morning schedule and replay delays against the original reservations.
 - **The misconnect calculator's API:** https://turnaround-flights-api.vercel.app (verified from a separate client, AJAY, Windows, PowerShell 5.1.26100.9711, at 2026-10-23T17:52:18.3286833Z: a check for MCO ATL LGA in 2026-07 at a 60 min buffer came back at 12.5% (8.7% to 17.6%) on 26,428 flights and read back with its audit row written before the response)
 - **The briefing:** [report/briefing.md](report/briefing.md), rendered from the same manifest as the site
 

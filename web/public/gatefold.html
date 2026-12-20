@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gatefold | Concourse A</title><link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+:root{--ink:#102b43;--blue:#0b4bc4;--yellow:#ffda47;--paper:#faf9f2;--line:#c1cccb;--mono:"Cascadia Mono",Consolas,monospace}
+body{margin:0;font:15px "Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{width:min(1240px,93%);margin:auto}
+header{background:var(--ink);color:white}
+.bar,.brand,.head,.config,.modes,.clockbar,.row,.stamp,.route,.summary,.listhead,.risklabel{display:flex;align-items:center;gap:12px}
+.bar{min-height:72px}
+.brand{font-size:26px;font-weight:750;letter-spacing:-1.3px;gap:9px}
+.brand svg{width:35px;color:var(--yellow)}
+.edition,.kicker,.stamp,.headings,#count,dt,footer{font:12px var(--mono);letter-spacing:.06em}
+.edition{margin-left:14px;color:#d1e0e7}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:4px;background:transparent;font-weight:600;font-size:14px}
+button:hover,select:hover{background:#e4ecf4;color:var(--blue)}
+:focus-visible{outline:3px solid #cb4800;outline-offset:3px;z-index:3}
+.bar button{border-color:#567289}
+#guide{margin-left:auto;border-color:transparent}
+.bar .yellow{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.bar .yellow:hover{background:white}
+.head{justify-content:space-between;margin:28px 0 20px}
+.kicker{color:var(--blue);font-weight:700}
+h1,h2,p,dl,dd{margin:0}
+h1{letter-spacing:-2.4px;font-size:clamp(36px,4vw,52px);line-height:1.12}
+h2{font-size:24px;letter-spacing:-.8px}
+.config{align-items:end}
+.config label{display:grid;gap:4px;font-weight:600;font-size:13px}
+.config select{min-width:112px;background:white}
+.modes{gap:0;flex-wrap:wrap}
+.modes button{border:0;border-radius:0;color:#425967;padding:10px 22px;min-height:46px}
+.modes [aria-pressed=true],#apply,dialog button{background:var(--blue);color:white}
+#problem:not(:empty){padding:12px;color:#842b16;background:#ffdbbf}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,27%);border-top:4px solid var(--blue)}
+.apron{background:#c9d3d5;display:flex;flex-direction:column}
+#map{position:relative;flex:auto;min-height:330px;aspect-ratio:2.4;isolation:isolate;overflow:hidden;width:100%;background:linear-gradient(110deg,#dbe4e4,#bdcbcf)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.bay{position:absolute;width:26%;height:39%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border:2px solid transparent;border-radius:10px}
+.bay:not(:disabled):hover{background:#ffffff52}
+.bay svg{display:block;width:90%;height:64%;filter:drop-shadow(3px 4px 1px #17344c38)}
+.bay span{font:bold 13px var(--mono);background:#fbfaf4;color:var(--ink);padding:5px 9px;border-radius:3px;white-space:nowrap}
+.bay[aria-pressed=true]{background:#ffda4747;border-color:#163454}
+.bay[aria-pressed=true] span{background:var(--yellow)}
+.bay[aria-pressed=true] svg{color:var(--blue)}
+.bay[data-moved=true]{border:2px dashed #924514}
+.bay:disabled{cursor:default;background:transparent}
+.bay:disabled span{background:#f5f6f2b3;color:#375061}
+.bay.closed{background:repeating-linear-gradient(125deg,transparent,transparent 9px,#36516d12 9px,#36516d12 15px)}
+.bay.closed span{background:#415567;color:white}
+.clockbar{padding:10px 18px;background:var(--ink);color:white}
+#now{font:bold 21px var(--mono);min-width:67px;color:var(--yellow)}
+.clockbar button{padding:4px 11px;min-width:44px;border-color:#678092}
+input[type=range]{height:44px;min-width:0;width:100%;margin:0;accent-color:var(--blue);cursor:pointer}
+#clock{accent-color:var(--yellow);flex:1}
+.slip{background:var(--yellow);padding:20px 24px;display:flex;flex-direction:column}
+.stamp,.row,.route,.risklabel,dl div{justify-content:space-between}
+.stamp{font-weight:700;border-bottom:2px solid;padding-bottom:10px}
+#flight{font-size:17px}
+.route{margin:12px 0 4px}
+#code{font-size:47px;letter-spacing:-2px}
+#stand{border:2px solid;border-radius:4px;padding:5px 9px;font-size:18px;font-weight:700}
+#reason{font-size:14px;line-height:1.4;min-height:40px}
+dl{margin:12px 0}
+dl div{display:flex;align-items:center;padding:5px 0}
+dt{text-transform:uppercase}
+dd,.row output{font:bold 15px var(--mono)}
+.tear{height:1px;border-top:2px dashed #77630580;margin:4px 0 15px}
+.row{font-weight:650}
+#apply{margin-top:auto}
+#apply:hover,dialog button:hover{background:var(--ink);color:white}
+.summary{border-bottom:1px solid var(--line);padding:20px 0;gap:24px;flex-wrap:wrap}
+.summary strong{font-size:32px;letter-spacing:-1.2px}
+#total{color:#445768}
+#delta{font-weight:650;color:var(--blue)}
+#risk{margin-left:auto}
+#explain{font-size:15px;margin:12px 0;line-height:1.45}
+.listhead{margin:30px 0 10px}
+.listhead label{margin-left:auto;display:flex;align-items:center;min-height:44px}
+input[type=checkbox]{width:18px;height:18px;margin-right:7px;accent-color:var(--blue)}
+.strip{display:grid;grid-template-columns:1fr .9fr 1.6fr 1fr .8fr .9fr;text-align:left;width:100%;align-items:center;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:11px 14px;font:15px var(--mono)}
+.strip span:last-child{text-align:right}
+.strip span:first-child{font-weight:700}
+.strip[aria-pressed=true]{box-shadow:inset 5px 0 var(--blue);background:#e2ecff}
+.strip[data-remote=true] span:last-child{color:#863717}
+.headings{font-size:12px;text-transform:uppercase;background:var(--ink);color:white}
+footer{padding:30px 0;max-width:960px;letter-spacing:0;line-height:1.5}
+footer summary{cursor:pointer;margin-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{width:min(550px,94%);background:var(--paper);color:var(--ink);border:0;border-top:6px solid var(--blue);padding:25px}
+dialog::backdrop{background:#102b4385}
+dialog p{line-height:1.5;margin:14px 0}
+dialog form{display:inline-block}
+.risklabel{font:13px var(--mono);gap:4px}
+.track{background:#d8e0e5;height:8px;position:relative;margin:10px 0 20px}
+.track b,.track i{position:absolute;background:var(--blue);height:100%}
+.track i{border-radius:50%;width:15px;height:15px;top:-4px;transform:translateX(-50%);background:var(--yellow);border:2px solid var(--ink)}
+@media(max-width:990px){
+  .edition{display:none}.scene{grid-template-columns:minmax(0,1fr) 255px}
+  .slip{padding:16px}#code{font-size:40px}.summary{gap:12px}
+  .clockbar{gap:5px;padding:8px}.bay span{font-size:12px}
+}
+@media(max-width:780px){
+  .scene{display:block}.bar,.head,.listhead,.summary{flex-wrap:wrap;gap:6px}
+  .brand{margin-right:auto;font-size:22px}.brand svg{width:28px}
+  .bar{padding:10px 0}.bar button,.config button,.config select,.listhead button{font-size:13px;padding:6px 9px}
+  .head{margin:18px 0 12px;gap:14px}.config{width:100%;gap:8px}
+  .config label{flex:1}.config select{min-width:0;width:100%}
+  .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .modes button{font-size:13px;padding:6px 3px;min-height:50px}
+  #map{min-height:272px}.bay{width:30%}.bay span{font-size:11px;padding:5px 3px}
+  .slip{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .stamp,#reason,.row,.slip input,.tear{grid-column:1/-1}
+  .route{grid-column:1;grid-row:2;gap:5px;justify-content:start}
+  #stand{font-size:14px;padding:4px}#code{font-size:30px}
+  dl{grid-column:2;grid-row:2;margin:6px 0}
+  dl div{padding:2px 0}dt{font-size:9px}dd{font-size:12px}
+  #reason{min-height:0;padding:5px 0}.tear{margin:5px 0 10px}
+  #apply{grid-column:1/-1}.summary{display:block;padding:14px 0}
+  #delta{margin:7px 0 12px}.listhead h2{font-size:21px}
+  .listhead label{margin-left:0}.listhead button{margin-left:auto}
+  .strip{grid-template-columns:1fr .7fr 1.8fr .7fr 1fr;font-size:12px;padding:12px 5px}
+  .strip span:nth-child(5){display:none}.headings{font-size:10px}
+  #now{font-size:16px;min-width:49px}.clockbar button{font-size:12px;padding:3px}
+}
+@media(max-width:510px){
+  .brand{width:100%}.bar button{flex:1;padding:4px 3px}#guide{margin:0}
+  .listhead h2{width:68%}.risklabel{font-size:11px;flex-wrap:wrap}
+  dialog{padding:16px}.clockbar{flex-wrap:wrap}#jump{max-width:65px}
+  .strip{font-size:11px}.headings{font-size:10px}.slip{column-gap:6px;padding:12px}
+}
+@media(max-width:355px){
+  .slip{display:flex}.route{margin:6px 0}.strip{font-size:10px}.headings{font-size:9px}
+  .bay span{font-size:10px}.clockbar{gap:3px}.modes button{font-size:12px}
+  .config button{padding:4px}.config label{font-size:12px}
+}
+</style></head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M1 13 21 2v36L1 27l9-7zm24-9 18 10-9 6 9 6-18 10Z" fill="currentColor"/></svg>Gatefold</div>
+  <span class="edition">TERMINAL PLANNING &nbsp; / &nbsp; SIMULATION</span>
+  <button id="guide">How it works</button><button id="load">Import CSV</button>
+  <input type="file" accept=".csv,text/csv" id="input" hidden>
+  <button class="yellow" id="save">Export plan ↓</button>
+</div></header>
+<main class="wrap">
+<div class="head">
+  <div><div class="kicker" id="origin">SYNTHETIC SCHEDULE</div><h1>Concourse A</h1></div>
+  <div class="config">
+    <label>Open gates<select id="gates" aria-label="Open gates"></select></label>
+    <label>Clearance<select id="gap" aria-label="Clearance in minutes"></select></label>
+    <button id="reset">Reset demo</button>
+  </div>
+</div>
+<div class="modes" aria-label="Assignment method" role="group">
+  <button data-mode="queue">First come</button><button data-mode="optimal">Optimize</button>
+  <button data-mode="frozen">Replay delays</button><button data-mode="hindsight">Hindsight</button>
+</div>
+<p id="problem" role="alert"></p>
+<section class="scene" aria-label="Terminal and selected flight">
+  <div class="apron">
+    <div id="map" role="group" aria-label="Gate positions at the displayed time"></div>
+    <div class="clockbar">
+      <output id="now" for="clock"></output>
+      <button id="back" aria-label="Five minutes earlier">−5</button>
+      <input type="range" id="clock" aria-label="Concourse time" step="1">
+      <button id="forward" aria-label="Five minutes later">+5</button>
+      <button id="jump">Next arrival</button>
+    </div>
+  </div>
+  <aside class="slip" aria-label="Selected flight">
+    <div class="stamp"><span>FLIGHT DETAIL</span><span id="flight"></span></div>
+    <div class="route"><strong id="code"></strong><span id="stand"></span></div>
+    <div id="reason"></div>
+    <dl>
+      <div><dt>On stand</dt><dd id="window"></dd></div>
+      <div><dt>Passengers</dt><dd id="pax"></dd></div>
+      <div><dt>Gate free</dt><dd id="free"></dd></div>
+    </dl>
+    <div class="tear"></div>
+    <label class="row" for="delay">Arrival delay <output id="late"></output></label>
+    <input type="range" id="delay" min="0" max="180" step="1">
+    <button id="apply">Replay this delay ↗</button>
+  </aside>
+</section>
+<div class="summary"><div><strong id="served"></strong> <span id="total"></span></div><p id="delta"></p>
+<button id="risk">Test extra spacing ↗</button></div>
+<p id="explain"></p>
+<div class="listhead"><h2>Flight manifest</h2><span id="count"></span>
+  <label><input type="checkbox" id="remote"> Remote only</label>
+  <button id="schedule">Schedule CSV ↓</button>
+</div>
+<div class="strip headings" aria-hidden="true"><span>Flight</span><span>To</span><span>On stand</span><span>People</span><span>Delay</span><span>Gate</span></div>
+<div id="manifest" role="group" aria-label="Select a flight to locate it"></div>
+<footer>
+  <p>Gatefold uses fictional flights. It assumes identical gates, fixed turnaround times and unlimited remote parking. The comparison is a scheduling exercise.</p>
+  <details><summary>About the parent Turnaround study</summary><p>Public data from the Bureau of Transportation Statistics, the FAA and OurAirports, with weather from Open-Meteo under CC BY 4.0. Carriers and airports are real and appear as they do in the public record; no individual traveler appears. The findings are a portfolio analysis, not an official ranking and not travel advice.</p></details>
+</footer>
+</main>
+<p id="notice" class="sr" role="status" aria-live="polite"></p>
+<dialog id="help" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">Plan a morning at the gates</h2>
+  <p>Choose a flight in the manifest or touch an occupied gate. Its slip shows the entire stay. Move the clock to inspect another minute. A gate becomes available at the exact end of clearance.</p>
+  <p><b>First come</b> takes the first available gate, with shorter stays first on simultaneous arrivals. <b>Optimize</b> maximizes passengers assigned to contact gates, then the number of flights.</p>
+  <p><b>Replay delays</b> freezes the optimized reservations. Each late flight keeps its full turn time. If its gate is busy on arrival, it goes remote immediately. Planned remote flights stay remote. <b>Hindsight</b> reassigns everything with all delays known. Only these two modes apply delays.</p>
+  <p><b>Import</b> accepts up to 120 plain CSV rows using the Schedule CSV format. Enter uppercase flight IDs starting with a letter, three-letter destination codes, minutes from midnight (0 to 1440), 1 to 600 passengers and 0 to 180 minutes of delay. Keep all planned stays within one day.</p>
+  <p>Use Export plan to save all decisions, including rows hidden by the filter. Schedule CSV saves editable inputs. All processing stays in this tab.</p>
+  <form method="dialog"><button>Return to concourse</button></form>
+</dialog>
+<dialog id="stress" aria-labelledby="riskTitle">
+  <h2 id="riskTitle">How much slack helps?</h2>
+  <p id="riskConfig"></p><div id="chart"></div>
+  <p>The thin line spans the 10th to 90th percentiles. The dot marks the average. Each policy uses the same 200 draws. Only the planned reservations include extra spacing.</p>
+  <p>Generated delays of 0, 5, 15, 30 and 45 minutes occur independently with probabilities of 45%, 25%, 15%, 10% and 5%. This exercise replaces the delay column.</p>
+  <button id="report">Save all trials ↓</button>
+  <form method="dialog"><button>Back to plan</button></form>
+</dialog>
+<script>(() => {
+'use strict';
+// A gate is occupied on [start, end + clearance). All values are integer minutes.
+const integer = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+const byTime = (a, b) => a.start - b.start || a.end - b.end ||
+  (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+function check(rows, gates, gap) {
+  if (!integer(gates, 1, 6) || !integer(gap, 0, 30)) throw Error('Check gate count and clearance.');
+  if (!Array.isArray(rows) || !rows.length || rows.length > 120)
+    throw Error('Use 1 to 120 flights.');
+  const seen = new Set();
+  for (const r of rows) {
+    if (!r || typeof r.id !== 'string' || !/^[A-Z][A-Z0-9]{1,7}$/.test(r.id) || seen.has(r.id))
+      throw Error('Every flight needs a unique code of 2 to 8 uppercase letters or digits, starting with a letter.');
+    seen.add(r.id);
+    if (typeof r.to !== 'string' || !/^[A-Z]{3}$/.test(r.to) ||
+        !integer(r.start, 0, 1439) || !integer(r.end, r.start + 1, 1440) ||
+        !integer(r.pax, 1, 600) || !integer(r.delay, 0, 180))
+      throw Error('Check destination, times, passengers and delay on ' + r.id + '.');
+  }
+}
+
+function parseSchedule(text) {
+  const [header, ...lines] = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  if (header !== 'id,to,start,end,pax,delay') throw Error('Use the example CSV header and column order.');
+  const rows = lines.map((line,i) => {
+    const parts = line.split(',').map(s=>s.trim());
+    if (parts.length !== 6 || parts.slice(2).some(s=>!/^\d{1,4}$/.test(s)))
+      throw Error('Expected six plain fields on row ' + (i+2) + '.');
+    const [id,to,start,end,pax,delay] = parts;
+    return {id,to,start:+start,end:+end,pax:+pax,delay:+delay};
+  });
+  check(rows,1,0);
+  return rows;
+}
+
+function scheduleCSV(rows) {
+  return ['id,to,start,end,pax,delay', ...rows.map(f =>
+    [f.id,f.to,f.start,f.end,f.pax,f.delay].join(','))].join('\n') + '\n';
+}
+
+// K units of flow traverse the time axis. A flight edge bypasses the idle
+// edges in its interval. Each augmentation may cancel earlier choices.
+function bestSet(rows, gates, gap) {
+  const times = [...new Set(rows.flatMap(r=>[r.start,r.end+gap]))].sort((a,b)=>a-b);
+  const index = new Map(times.map((t,i)=>[t,i]));
+  const graph = times.map(()=>[]);
+  function edge(u,v,capacity,cost) {
+    const a = {to:v,capacity,cost,reverse:graph[v].length};
+    const b = {to:u,capacity:0,cost:-cost,reverse:graph[u].length};
+    graph[u].push(a);
+    graph[v].push(b);
+    return a;
+  }
+  const last = times.length-1;
+  for (let i=0;i<last;i++) edge(i,i+1,gates,0);
+  // One extra passenger outweighs all possible secondary gains in flight count.
+  const arcs = rows.map(r=>edge(index.get(r.start),index.get(r.end+gap),1,-r.pax*(rows.length+1)-1));
+  for (let g=0;g<gates;g++) {
+    const distance = times.map(()=>Infinity), prev = [];
+    distance[0] = 0;
+    for (let step=0;step<last;step++) {
+      let changed = false;
+      for (let u=0;u<=last;u++) {
+        for (const arc of graph[u]) {
+          if (arc.capacity && distance[u]+arc.cost < distance[arc.to]) {
+            distance[arc.to] = distance[u]+arc.cost;
+            prev[arc.to] = {u,arc};
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+    if (distance[last] >= 0) break;
+    for (let v=last;v!==0;) {
+      const {u,arc} = prev[v];
+      arc.capacity--;
+      graph[v][arc.reverse].capacity++;
+      v = u;
+    }
+  }
+  return new Set(rows.filter((_,i)=>arcs[i].capacity===0).map(f=>f.id));
+}
+
+function allocate(rows, gates, gap, firstCome) {
+  const sorted = rows.slice().sort(byTime), free = Array(gates).fill(0);
+  const selected = firstCome ? null : bestSet(sorted,gates,gap);
+  return sorted.map(f=>{
+    const slot = free.findIndex(t=>t<=f.start);
+    const chosen = !selected || selected.has(f.id);
+    if (selected && chosen && slot<0) throw Error('Infeasible interval allocation.');
+    const gate = chosen && slot>=0 ? slot+1 : 0;
+    if (gate) free[slot] = f.end+gap;
+    return {...f,gate,reason:gate?'contact':firstCome?'full':'remote'};
+  });
+}
+
+function summarize(flights) {
+  const contact = flights.filter(r=>r.gate);
+  return {flights, count:contact.length, pax:contact.reduce((n,f)=>n+f.pax,0)};
+}
+
+function plan(rows,gates,gap,firstCome=false) {
+  check(rows,gates,gap);
+  return summarize(allocate(rows,gates,gap,firstCome));
+}
+
+function shifted(rows) {
+  return rows.map(f=>({...f,start:f.start+f.delay,end:f.end+f.delay})).sort(byTime);
+}
+
+// Planned remote flights stay remote. An arrival that finds its assigned
+// gate busy goes directly to a remote stand. It cannot use a different gate.
+function replay(schedule,gates,gap) {
+  const free = Array(gates).fill(0);
+  return summarize(shifted(schedule.flights).map(f=>{
+    const booked = f.gate;
+    if (booked && free[booked-1]>f.start) return {...f,booked,gate:0,reason:'conflict'};
+    if (booked) free[booked-1]=f.end+gap;
+    return {...f,booked};
+  }));
+}
+
+function compare(rows,gates,gap) {
+  const optimal = plan(rows,gates,gap), queue = plan(rows,gates,gap,true);
+  return {optimal, queue, frozen:replay(optimal,gates,gap),
+    hindsight:summarize(allocate(shifted(rows),gates,gap,false))};
+}
+
+function sample() {
+  return parseSchedule('id,to,start,end,pax,delay\n'+[
+    'GF241,BOS,360,420,72,20','GF602,ORD,365,440,159,5',
+    'GF315,DEN,370,425,118,40','GF407,PIT,375,435,65,5',
+    'GF188,SEA,390,445,191,0','GF531,SFO,395,455,177,10',
+    'GF094,MIA,425,480,144,0','GF282,ATL,430,470,153,0',
+    'GF820,DFW,447,510,163,0','GF517,LAX,451,519,174,35',
+    'GF314,SLC,460,505,121,5','GF704,CLT,475,522,107,0',
+    'GF305,IAD,485,532,126,15','GF688,MSP,510,565,131,5',
+    'GF609,PHX,518,571,178,0','GF511,AUS,525,589,156,10',
+    'GF356,DTW,535,580,96,0','GF907,LAS,540,607,175,10',
+    'GF116,MCO,571,622,183,0','GF274,PDX,591,646,149,0'
+  ].join('\n'));
+}
+
+
+
+// Same delay draws for every policy. Reserved slack affects planning only.
+// Realized turnarounds always require the physical clearance, without the slack.
+function study(rows,gates,clearance,trials=200,seed=1926) {
+  const next = () => {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  };
+  const policies = [0,5,10,15].map(extra=>{
+    const schedule=plan(rows,gates,clearance+extra);
+    return {extra,schedule,values:[]};
+  });
+  for (let i=0;i<trials;i++) {
+    const late = new Map();
+    for (const id of rows.map(f=>f.id).sort()) {
+      const u = next();
+      late.set(id, u<.45 ? 0 : u<.70 ? 5 : u<.85 ? 15 : u<.95 ? 30 : 45);
+    }
+    for (const p of policies) {
+      const flights=p.schedule.flights.map(f=>({...f,delay:late.get(f.id)}));
+      p.values.push(replay({flights},gates,clearance).pax);
+    }
+  }
+  return policies.map(({extra,schedule,values})=>{
+    const sorted=values.slice().sort((a,b)=>a-b);
+    return {extra,planned:schedule.pax,mean:values.reduce((a,b)=>a+b,0)/trials,
+      p10:sorted[Math.ceil(.10*trials)-1],p90:sorted[Math.ceil(.90*trials)-1],values};
+  });
+}
+
+const get=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+const two=n=>String(n).padStart(2,'0');
+const clock=t=>two(Math.floor(t/60)%24)+':'+two(t%60)+(t>=1440?'+1':'');
+const range=f=>clock(f.start)+' / '+clock(f.end);
+const gateLabel=f=>f.gate?'A'+f.gate:'Remote';
+const tell=s=>{get('notice').textContent=s};
+const planeMarkup='<svg viewBox="0 0 110 108" aria-hidden="true">'+
+  '<g fill="#275575"><rect x="25" y="36" width="9" height="19" rx="4"/>'+
+  '<rect x="76" y="36" width="9" height="19" rx="4"/></g>'+
+  '<path fill="#fdfdf8" stroke="#476276" stroke-width="1.2" d="M55 2Q49 5 49 17V36L5 62V68L49 56L51 86L35 98V102L55 98L75 102V98L59 86L61 56L105 68V62L61 36V17Q61 5 55 2Z"/>'+
+  '<path fill="#183e5b" d="M50 14L55 11L60 14V17L55 15L50 17Z"/>'+
+  '<path fill="currentColor" d="M51 76H59L58 88L74 98V101L55 96L36 101V98L52 88ZM5 62L13 57V65L5 68ZM105 62L97 57V65L105 68Z"/>'+
+  '<path d="M55 82V104" stroke="#ffcc33" stroke-width="3"/></svg>';
+
+let rows,gates,gap,mode,selected,moment,plans,trialData,loadSequence=0,dirty=false;
+const methods = [...document.querySelectorAll('[data-mode]')];
+const bays=[];
+const positions=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]];
+function terminal() {
+  const map=get('map');
+  const jetways=positions.map(([x,y])=>{
+    const cx=150+x*300;
+    return '<g transform="translate('+cx+' '+(y?212:148)+') scale(1 '+(y?1:-1)+')">'+
+      '<path d="M0 139V44m-51 28H52" stroke="#fff6c8" stroke-width="3" fill="none"/>'+
+      '<rect x="-95" y="15" width="190" height="115" rx="20" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="8 5"/>'+
+      '<path d="M-61 -1V23L-17 39" fill="none" stroke="#82939a" stroke-width="15"/>'+
+      '<path d="M-61 -1V23L-17 39" fill="none" stroke="#eef1eb" stroke-width="9"/>'+
+      '<rect x="-23" y="31" width="15" height="15" rx="2" fill="#576a73"/></g>';
+  }).join('');
+  map.innerHTML='<svg viewBox="0 0 900 360" preserveAspectRatio="none" aria-hidden="true">'+
+    '<defs><pattern id="tiles" width="42" height="42" patternUnits="userSpaceOnUse">'+
+    '<path d="M0 42V0H42" fill="none" stroke="#b3c0c2" stroke-width="1"/></pattern>'+
+    '<pattern id="roof" width="45" height="45" patternUnits="userSpaceOnUse">'+
+    '<rect width="45" height="45" fill="#f5f4eb"/><path d="M0 0V45" stroke="#c4d1d1" stroke-width="4"/></pattern></defs>'+
+    '<rect width="900" height="360" fill="url(#tiles)"/>'+
+    '<path d="M0 8H900M0 352H900" stroke="#fff7be" stroke-width="3" stroke-dasharray="19 10"/>'+
+    jetways+'<rect y="154" width="900" height="65" fill="#667e8c" opacity=".4"/>'+
+    '<rect y="150" width="900" height="60" fill="url(#roof)" stroke="#849ba2" stroke-width="4"/>'+
+    '<path d="M30 180H268M632 180H870" stroke="#799097" stroke-width="11" stroke-dasharray="42 8"/>'+
+    '<rect x="300" y="159" width="300" height="42" rx="5" fill="#102b43"/></svg>'+
+    '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font:bold clamp(10px,1.3vw,15px) monospace;white-space:nowrap">CONCOURSE A</div>';
+  for (const [x,y] of positions) {
+    const button=document.createElement('button');
+    button.className='bay';
+    button.style.left=((x+.5)*100/3)+'%';
+    button.style.transform='translateX(-50%)';
+    button.style[y?'bottom':'top']='1%';
+    button.style.flexDirection=y?'column-reverse':'column';
+    button.innerHTML='<span></span>'+planeMarkup;
+    button.querySelector('svg').style.transform=y?'none':'rotate(180deg)';
+    button.onclick=()=>choose(button.dataset.flight,false);
+    map.append(button);
+    bays.push(button);
+  }
+}
+
+function draw() {
+  get('clock').value=moment;
+  get('clock').setAttribute('aria-valuetext',clock(moment));
+  get('now').value=clock(moment);
+  const flights=plans[mode].flights;
+  const occupied=[];
+  bays.forEach((b,i)=>{
+    const k=i+1, closed=k>gates;
+    const f=flights.find(r=>r.gate===k && r.start<=moment && moment<r.end+gap);
+    const cleaning=f && f.end<=moment;
+    const label=closed?'Closed':cleaning?'Clearing':f?f.to:'Open';
+    const active=f && !cleaning;
+    b.querySelector('span').textContent='A'+k+' · '+label;
+    b.querySelector('svg').style.visibility=active?'visible':'hidden';
+    b.disabled=!f;
+    b.dataset.flight=f?.id??'';
+    b.dataset.moved=String(!!f && mode==='hindsight' &&
+      plans.frozen.flights.find(r=>r.id===f.id).gate!==f.gate);
+    b.classList.toggle('closed',closed);
+    b.setAttribute('aria-pressed',String(!!f && f.id===selected));
+    b.setAttribute('aria-label','Gate A'+k+', '+label+(f?', '+f.id:''));
+    if(f) occupied.push('A'+k+' '+label);
+  });
+  tell(clock(moment)+'. '+(occupied.join(', ')||'No occupied gates.'));
+}
+
+function detail() {
+  const f=plans[mode].flights.find(r=>r.id===selected);
+  get('flight').textContent=f.id;
+  get('code').textContent=f.to;
+  get('stand').textContent=gateLabel(f);
+  get('reason').textContent=({
+    contact:'Contact gate with a direct terminal connection.',
+    remote:'Assigned to remote parking in the original plan.',
+    full:'All available gates were busy on arrival.',
+    conflict:'Reserved gate A'+f.booked+' was busy at arrival.'
+  })[f.reason];
+  if(mode==='optimal' && !f.gate) get('reason').textContent='Remote under the passenger-maximizing plan.';
+  if(mode==='hindsight') get('reason').textContent='With delays known. Fixed replay used '+gateLabel(plans.frozen.flights.find(r=>r.id===selected))+'.';
+  get('window').textContent=range(f);
+  get('pax').textContent=f.pax;
+  get('free').textContent=f.gate?clock(f.end+gap):'No gate';
+  get('delay').value=f.delay;
+  get('late').value='+'+f.delay+' min';
+}
+
+function choose(id,move=true) {
+  selected=id;
+  if(move) moment=plans[mode].flights.find(f=>f.id===id).start;
+  for(const b of get('manifest').children) b.setAttribute('aria-pressed',String(b.dataset.flight===id));
+  draw();
+  detail();
+  tell(id+' to '+get('code').textContent+', '+get('stand').textContent+', '+get('window').textContent);
+}
+
+function manifest() {
+  const list=get('manifest');
+  list.replaceChildren();
+  const visible=plans[mode].flights.filter(f=>!get('remote').checked || !f.gate);
+  for (const f of visible) {
+    const b=document.createElement('button');
+    b.className='strip';
+    b.dataset.remote=String(!f.gate);
+    b.dataset.flight=f.id;
+    b.setAttribute('aria-pressed',String(f.id===selected));
+    for(const value of [f.id,f.to,range(f),f.pax,'+'+f.delay,gateLabel(f)]) {
+      const el=document.createElement('span');
+      el.textContent=value;
+      b.append(el);
+    }
+    b.onclick=()=>{
+      choose(f.id);
+      if(get('map').getBoundingClientRect().top<0) get('map').scrollIntoView({block:'start'});
+    };
+    list.append(b);
+  }
+  if(!visible.length) list.textContent='Every flight in this plan has a contact gate.';
+  get('count').textContent=visible.length+' OF '+rows.length;
+}
+
+function render(move=false) {
+  plans=compare(rows,gates,gap);
+  const result=plans[mode];
+  const low=Math.min(...rows.map(f=>f.start));
+  const high=Math.max(...rows.map(f=>f.end+f.delay+gap));
+  if(move) moment=result.flights.find(f=>f.id===selected).start;
+  moment=Math.max(low,Math.min(high,moment));
+  get('clock').min=low;
+  get('clock').max=high;
+  for(const b of methods) b.setAttribute('aria-pressed',String(mode===b.dataset.mode));
+  const gain=plans.optimal.pax-plans.queue.pax;
+  const lost=plans.optimal.pax-plans.frozen.pax;
+  const upside=plans.hindsight.pax-plans.frozen.pax;
+  get('served').textContent=fmt(result.pax);
+  get('total').textContent='of '+fmt(rows.reduce((n,f)=>n+f.pax,0))+' people at gates';
+  get('delta').textContent=({
+    queue:fmt(gain)+' fewer than optimized',
+    optimal:'+'+fmt(gain)+' compared with first come',
+    frozen:fmt(lost)+' lost to gate conflicts',
+    hindsight:'+'+fmt(upside)+' over the frozen replay'
+  })[mode];
+  get('explain').textContent=result.count+' of '+rows.length+' flights at contact gates. '+({
+    queue:'Assign the first free gate at each scheduled arrival. Delays are ignored.',
+    optimal:'Maximize passengers at gates for the scheduled times. Select a flight or a gate to inspect it.',
+    frozen:'Keep the optimized reservations. Arrivals that find their gate busy go remote.',
+    hindsight:'Reassign with every delay known in advance. Dashed bays changed from the frozen replay.'
+  })[mode];
+  manifest();
+  detail();
+  draw();
+}
+
+function setTime(t) {
+  moment=Math.max(+get('clock').min,Math.min(t,+get('clock').max));
+  draw();
+}
+function download(name,text,type='text/csv') {
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(new Blob([text],{type}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  tell('Requested download of '+name+'.');
+}
+function init(data,isDemo) {
+  rows=data;
+  dirty=false;
+  selected=isDemo?'GF188':rows[0].id;
+  gates=4;
+  gap=5;
+  mode='optimal';
+  moment=isDemo?400:rows[0].start;
+  get('gates').value=gates;
+  get('gap').value=gap;
+  get('remote').checked=false;
+  get('origin').textContent=isDemo?'SYNTHETIC SCHEDULE  /  MORNING':'IMPORTED SCHEDULE  /  LOCAL';
+  get('problem').textContent='';
+  render();
+}
+function showStudy() {
+  trialData=study(rows,gates,gap);
+  const total=rows.reduce((n,f)=>n+f.pax,0);
+  get('riskConfig').textContent=gates+' gates, '+gap+' minutes clearance. Passengers at gates across simulated mornings.';
+  const chart=get('chart');
+  chart.replaceChildren();
+  for(const {extra,planned,mean,p10,p90} of trialData) {
+    const line=document.createElement('div');
+    line.className='risklabel';
+    for(const text of ['+'+extra+' min','Plan '+fmt(planned),'Avg '+fmt(mean),fmt(p10)+' to '+fmt(p90)]) {
+      const label=document.createElement('span');
+      label.textContent=text;
+      line.append(label);
+    }
+    const track=document.createElement('div');
+    track.className='track';
+    const bar=document.createElement('b'),point=document.createElement('i');
+    bar.style.left=p10*100/total+'%';
+    bar.style.width=(p90-p10)*100/total+'%';
+    point.style.left=mean*100/total+'%';
+    track.append(bar,point);
+    chart.append(line,track);
+  }
+  get('stress').showModal();
+}
+terminal();
+for(let n=1;n<=6;n++) get('gates').add(new Option(n+' open',n));
+for(const n of [0,5,10,15]) get('gap').add(new Option(n+' min',n));
+get('gates').onchange=e=>{gates=+e.target.value;render()};
+get('gap').onchange=e=>{gap=+e.target.value;render()};
+get('clock').oninput=e=>setTime(+e.target.value);
+get('back').onclick=()=>setTime(moment-5);
+get('forward').onclick=()=>setTime(moment+5);
+get('jump').onclick=()=>{
+  const list=plans[mode].flights;
+  choose((list.find(f=>f.start>moment)??list[0]).id);
+};
+methods.forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode;
+  render();
+});
+get('remote').onchange=manifest;
+get('delay').oninput=e=>{
+  const delay=+e.target.value;
+  rows=rows.map(f=>f.id===selected?{...f,delay}:f);
+  dirty=true;
+  render();
+  tell(selected+' delay '+delay+' minutes. '+(mode==='optimal'||mode==='queue'?'Replay to apply delays.':'Plan updated.'));
+};
+get('apply').onclick=()=>{mode='frozen';render(true)};
+get('risk').onclick=showStudy;
+get('report').onclick=()=>download('Gatefold-trials.json',JSON.stringify({rows,gates,clearance:gap,
+  seed:1926,trials:200,sensitivity:trialData},null,2),'application/json');
+get('guide').onclick=()=>get('help').showModal();
+get('schedule').onclick=()=>download('Gatefold-schedule.csv',scheduleCSV(rows));
+get('save').onclick=()=>{
+  const lines=['id,to,start,end,pax,delay,gate,reason,method,gates,clearance,clock_minute'];
+  for(const f of plans[mode].flights) lines.push([f.id,f.to,f.start,f.end,f.pax,f.delay,
+    gateLabel(f),f.reason,mode,gates,gap,moment].join(','));
+  download('Gatefold-'+mode+'.csv',lines.join('\n')+'\n');
+};
+get('reset').onclick=()=>{
+  if(dirty && !confirm('Discard edited delays and reset the demo?')) return;
+  loadSequence++;
+  init(sample(),true);
+};
+get('load').onclick=()=>get('input').click();
+get('input').onchange=async e=>{
+  const file=e.target.files[0],token=++loadSequence;
+  e.target.value='';
+  if(!file) return;
+  try {
+    if(file.size>65536) throw Error('Choose a plain CSV up to 64 KiB.');
+    const next=parseSchedule(await file.text());
+    if(token!==loadSequence || (dirty&&!confirm('Replace edited delays with the imported schedule?'))) return;
+    init(next,false);
+    tell('Loaded '+next.length+' flights.');
+  } catch(err) {
+    if(token===loadSequence) get('problem').textContent=err.message+' The previous schedule is still open.';
+  }
+};
+init(sample(),true);
+
+})();</script>
+</body></html>

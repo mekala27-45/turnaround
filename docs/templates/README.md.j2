@@ -6,6 +6,7 @@ The window starts in {{ v('data.first_month') }}, the year American Airlines and
 
 
 - **The story:** {{ v('live.site_url') }}
+- **[Gatefold](gatefold/README.md)** lets you assign gates to a fictional morning schedule and replay delays against the original reservations.
 - **The misconnect calculator's API:** {{ v('deploy.base_url') }} ({% if raw('deploy.passed') == 'yes' %}verified from a separate client, {{ v('deploy.client') }}, at {{ v('deploy.checked_at') }}: a check for {{ v('deploy.connection') }} in {{ v('deploy.travel_month') }} at a {{ v('deploy.buffer') }} buffer came back at {{ v('deploy.probability') }} ({{ v('deploy.low') }} to {{ v('deploy.high') }}) on {{ v('deploy.flights') }} flights and read back with its audit row written before the response{% else %}{{ v('deploy.status') }}{% endif %})
 - **The briefing:** [report/briefing.md](report/briefing.md), rendered from the same manifest as the site
 
