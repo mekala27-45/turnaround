@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gatefold | Concourse A</title><link rel="icon" href="data:,">
+<style>/* STYLE */</style></head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M1 13 21 2v36L1 27l9-7zm24-9 18 10-9 6 9 6-18 10Z" fill="currentColor"/></svg>Gatefold</div>
+  <span class="edition">TERMINAL PLANNING &nbsp; / &nbsp; SIMULATION</span>
+  <button id="guide">How it works</button><button id="load">Import CSV</button>
+  <input type="file" accept=".csv,text/csv" id="input" hidden>
+  <button class="yellow" id="save">Export plan ↓</button>
+</div></header>
+<main class="wrap">
+<div class="head">
+  <div><div class="kicker" id="origin">SYNTHETIC SCHEDULE</div><h1>Concourse A</h1></div>
+  <div class="config">
+    <label>Open gates<select id="gates" aria-label="Open gates"></select></label>
+    <label>Clearance<select id="gap" aria-label="Clearance in minutes"></select></label>
+    <button id="reset">Reset demo</button>
+  </div>
+</div>
+<div class="modes" aria-label="Assignment method" role="group">
+  <button data-mode="queue">First come</button><button data-mode="optimal">Optimize</button>
+  <button data-mode="frozen">Replay delays</button><button data-mode="hindsight">Hindsight</button>
+</div>
+<p id="problem" role="alert"></p>
+<section class="scene" aria-label="Terminal and selected flight">
+  <div class="apron">
+    <div id="map" role="group" aria-label="Gate positions at the displayed time"></div>
+    <div class="clockbar">
+      <output id="now" for="clock"></output>
+      <button id="back" aria-label="Five minutes earlier">−5</button>
+      <input type="range" id="clock" aria-label="Concourse time" step="1">
+      <button id="forward" aria-label="Five minutes later">+5</button>
+      <button id="jump">Next arrival</button>
+    </div>
+  </div>
+  <aside class="slip" aria-label="Selected flight">
+    <div class="stamp"><span>FLIGHT DETAIL</span><span id="flight"></span></div>
+    <div class="route"><strong id="code"></strong><span id="stand"></span></div>
+    <div id="reason"></div>
+    <dl>
+      <div><dt>On stand</dt><dd id="window"></dd></div>
+      <div><dt>Passengers</dt><dd id="pax"></dd></div>
+      <div><dt>Gate free</dt><dd id="free"></dd></div>
+    </dl>
+    <div class="tear"></div>
+    <label class="row" for="delay">Arrival delay <output id="late"></output></label>
+    <input type="range" id="delay" min="0" max="180" step="1">
+    <button id="apply">Replay this delay ↗</button>
+  </aside>
+</section>
+<div class="summary"><div><strong id="served"></strong> <span id="total"></span></div><p id="delta"></p>
+<button id="risk">Test extra spacing ↗</button></div>
+<p id="explain"></p>
+<div class="listhead"><h2>Flight manifest</h2><span id="count"></span>
+  <label><input type="checkbox" id="remote"> Remote only</label>
+  <button id="schedule">Schedule CSV ↓</button>
+</div>
+<div class="strip headings" aria-hidden="true"><span>Flight</span><span>To</span><span>On stand</span><span>People</span><span>Delay</span><span>Gate</span></div>
+<div id="manifest" role="group" aria-label="Select a flight to locate it"></div>
+<footer>
+  <p>Gatefold uses fictional flights. It assumes identical gates, fixed turnaround times and unlimited remote parking. The comparison is a scheduling exercise.</p>
+  <details><summary>About the parent Turnaround study</summary><p>/* STATEMENT */</p></details>
+</footer>
+</main>
+<p id="notice" class="sr" role="status" aria-live="polite"></p>
+<dialog id="help" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">Plan a morning at the gates</h2>
+  <p>Choose a flight in the manifest or touch an occupied gate. Its slip shows the entire stay. Move the clock to inspect another minute. A gate becomes available at the exact end of clearance.</p>
+  <p><b>First come</b> takes the first available gate, with shorter stays first on simultaneous arrivals. <b>Optimize</b> maximizes passengers assigned to contact gates, then the number of flights.</p>
+  <p><b>Replay delays</b> freezes the optimized reservations. Each late flight keeps its full turn time. If its gate is busy on arrival, it goes remote immediately. Planned remote flights stay remote. <b>Hindsight</b> reassigns everything with all delays known. Only these two modes apply delays.</p>
+  <p><b>Import</b> accepts up to 120 plain CSV rows using the Schedule CSV format. Enter uppercase flight IDs starting with a letter, three-letter destination codes, minutes from midnight (0 to 1440), 1 to 600 passengers and 0 to 180 minutes of delay. Keep all planned stays within one day.</p>
+  <p>Use Export plan to save all decisions, including rows hidden by the filter. Schedule CSV saves editable inputs. All processing stays in this tab.</p>
+  <form method="dialog"><button>Return to concourse</button></form>
+</dialog>
+<dialog id="stress" aria-labelledby="riskTitle">
+  <h2 id="riskTitle">How much slack helps?</h2>
+  <p id="riskConfig"></p><div id="chart"></div>
+  <p>The thin line spans the 10th to 90th percentiles. The dot marks the average. Each policy uses the same 200 draws. Only the planned reservations include extra spacing.</p>
+  <p>Generated delays of 0, 5, 15, 30 and 45 minutes occur independently with probabilities of 45%, 25%, 15%, 10% and 5%. This exercise replaces the delay column.</p>
+  <button id="report">Save all trials ↓</button>
+  <form method="dialog"><button>Back to plan</button></form>
+</dialog>
+<script>/* SCRIPTS */</script>
+</body></html>
