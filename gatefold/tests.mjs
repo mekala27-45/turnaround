@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {plan, sample, compare, parseSchedule, scheduleCSV, replay} from './engine.mjs';
+import {conflictTrail, plan, sample, compare, parseSchedule, scheduleCSV, replay} from './engine.mjs';
 import {study} from './study.mjs';
 
 const flight=(id,start,end,pax,delay=0)=>({id:'G'+id,to:'BOS',start,end,pax,delay});
@@ -88,4 +88,21 @@ test('fixed morning fixture and common random numbers',()=>{
   const a=study(rows,4,5);
   assert.deepEqual(a,study(rows.slice().reverse(),4,5));
   assert.ok(a.every(s=>s.values.length===200 && s.values.every(v=>v<=s.planned)));
+});
+
+test('frozen gate conflicts link back to the occupying flight',()=>{
+  const {frozen}=compare(sample(),4,5);
+  const trail=conflictTrail(frozen,5);
+  assert.equal(trail.length,frozen.flights.filter(f=>f.reason==='conflict').length);
+  assert.deepEqual(trail.find(item=>item.flight==='GF282'),{
+    flight:'GF282',gate:2,blocker:'GF315',arrival:430,release:470,minutes:40,clearanceOnly:false
+  });
+});
+
+test('a remote flight never blocks another and clearance ends at release',()=>{
+  const schedule={flights:[flight(1,1,10,20),flight(2,11,35,20),flight(3,12,22,20),
+    flight(4,15,20,20)].map(f=>({...f,gate:1,reason:'contact'}))};
+  const trail=conflictTrail(replay(schedule,1,5),5);
+  assert.deepEqual(trail.map(x=>[x.flight,x.blocker,x.minutes,x.clearanceOnly]),
+    [['G2','G1',4,true],['G3','G1',3,true]]);
 });

@@ -10,6 +10,10 @@ Gatefold contains a synthetic schedule separate from the historical data in Turn
 2. Select **Replay delays** and choose GF282. It arrives at 07:10, when the late Denver flight still occupies A2. The Atlanta flight goes to a remote stand. Select **Hindsight** to see what could have changed if all delays had been known.
 3. Try **Test extra spacing**. Adding five minutes to the planning allowance changes the assignments, even though the required clearance on the day stays fixed. Download the full trial data to inspect individual mornings.
 
+## Trace a blocked reservation
+
+The conflict board always uses **Replay delays**, even while the map displays another policy. Select either flight number to open the frozen replay at that arrival. For GF282, gate A2 stays unavailable from 07:10 until 07:50 because GF315 departs at 07:45 and the configured clearance lasts five minutes. The 40 minutes measure overlap, not waiting time. The replay sends GF282 directly to remote parking.
+
 ## Scheduling model
 
 Every flight occupies a half-open interval from arrival through departure plus clearance. Create a vertex for every distinct start and release time. Connect successive times with idle edges of capacity K, the number of available gates. Each flight contributes a parallel or skipping edge of capacity one with cost `-(passengers * (N + 1) + 1)`, where N is the number of flights.

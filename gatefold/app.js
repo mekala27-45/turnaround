@@ -135,8 +135,46 @@ function manifest() {
   get('count').textContent=visible.length+' OF '+rows.length;
 }
 
+function drawConflicts() {
+  const board=get('conflicts');
+  board.replaceChildren();
+  const trail=conflictTrail(plans.frozen,gap);
+  if (!trail.length) {
+    board.textContent='All reserved gates were free when their flights arrived.';
+    return;
+  }
+  function inspectFlight(id) {
+    const button=document.createElement('button');
+    button.textContent=id;
+    button.setAttribute('aria-label','Inspect '+id+' in the delay replay');
+    button.onclick=()=>{
+      mode='frozen';
+      selected=id;
+      get('remote').checked=false;
+      render(true);
+      get('delay').focus();
+      tell(id+' selected in the delay replay. '+get('reason').textContent);
+    };
+    return button;
+  }
+  for (const item of trail) {
+    const line=document.createElement('div');
+    const gate=document.createElement('strong');
+    gate.textContent='A'+item.gate;
+    const time=document.createElement('span');
+    time.textContent=clock(item.arrival)+' → '+clock(item.release);
+    const length=document.createElement('b');
+    length.textContent=item.minutes+' min';
+    const why=document.createElement('span');
+    why.textContent=item.clearanceOnly?'Clearing after':'Occupied by';
+    line.append(gate,inspectFlight(item.flight),why,inspectFlight(item.blocker),time,length);
+    board.append(line);
+  }
+}
+
 function render(move=false) {
   plans=compare(rows,gates,gap);
+  drawConflicts();
   const result=plans[mode];
   const low=Math.min(...rows.map(f=>f.start));
   const high=Math.max(...rows.map(f=>f.end+f.delay+gap));
