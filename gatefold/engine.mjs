@@ -141,3 +141,20 @@ export function sample() {
     'GF116,MCO,571,622,183,0','GF274,PDX,591,646,149,0'
   ].join('\n'));
 }
+
+// Frozen plans are ordered by actual arrival. Only earlier admitted flights
+// can occupy a reservation. A flight sent remote cannot block a later one.
+export function conflictTrail(frozen,gap) {
+  const last=new Map(), conflicts=[];
+  for (const f of frozen.flights) {
+    if (f.reason==='conflict') {
+      const blocker=last.get(f.booked);
+      if (!blocker || blocker.end+gap<=f.start) throw Error('Missing occupied gate');
+      conflicts.push({flight:f.id,gate:f.booked,blocker:blocker.id,arrival:f.start,
+        release:blocker.end+gap,minutes:blocker.end+gap-f.start,
+        clearanceOnly:blocker.end<=f.start});
+    }
+    if (f.gate) last.set(f.gate,f);
+  }
+  return conflicts;
+}

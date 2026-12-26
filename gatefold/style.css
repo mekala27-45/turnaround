@@ -131,3 +131,20 @@ dialog form{display:inline-block}
   .bay span{font-size:10px}.clockbar{gap:3px}.modes button{font-size:12px}
   .config button{padding:4px}.config label{font-size:12px}
 }
+
+.dispatch{margin:28px 0;padding:22px;background:#102b43;color:white;border-top:5px solid var(--yellow)}
+.dispatch h2{margin:7px 0;font-size:clamp(20px,3vw,30px);line-height:1.15}
+.dispatch .kicker,.dispatch strong{color:var(--yellow)}
+#dispatch-note{color:#d4e0ec;margin-bottom:14px;line-height:1.5}
+#conflicts{max-height:330px;overflow:auto;padding:4px}
+#conflicts>div{display:grid;grid-template-columns:48px minmax(100px,1fr) 128px minmax(100px,1fr) 150px 80px;align-items:center;gap:10px;border-top:1px dashed #648299;padding:9px 0;font:14px var(--mono)}
+#conflicts button{color:white;background:#234765;border-color:#7497ad;font:600 14px var(--mono);padding:7px;overflow-wrap:anywhere}
+#conflicts button:hover,#conflicts button:focus-visible{background:var(--yellow);color:var(--ink)}
+#conflicts b{text-align:right;color:var(--yellow)}
+@media(max-width:850px){
+  .dispatch{padding:15px}
+  #conflicts>div{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px}
+  #conflicts span:nth-child(3){text-align:center}
+  #conflicts span:nth-child(5){grid-column:2/4}
+  #conflicts button{font-size:12px;padding:4px}
+}

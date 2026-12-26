@@ -136,6 +136,23 @@ dialog form{display:inline-block}
   .bay span{font-size:10px}.clockbar{gap:3px}.modes button{font-size:12px}
   .config button{padding:4px}.config label{font-size:12px}
 }
+
+.dispatch{margin:28px 0;padding:22px;background:#102b43;color:white;border-top:5px solid var(--yellow)}
+.dispatch h2{margin:7px 0;font-size:clamp(20px,3vw,30px);line-height:1.15}
+.dispatch .kicker,.dispatch strong{color:var(--yellow)}
+#dispatch-note{color:#d4e0ec;margin-bottom:14px;line-height:1.5}
+#conflicts{max-height:330px;overflow:auto;padding:4px}
+#conflicts>div{display:grid;grid-template-columns:48px minmax(100px,1fr) 128px minmax(100px,1fr) 150px 80px;align-items:center;gap:10px;border-top:1px dashed #648299;padding:9px 0;font:14px var(--mono)}
+#conflicts button{color:white;background:#234765;border-color:#7497ad;font:600 14px var(--mono);padding:7px;overflow-wrap:anywhere}
+#conflicts button:hover,#conflicts button:focus-visible{background:var(--yellow);color:var(--ink)}
+#conflicts b{text-align:right;color:var(--yellow)}
+@media(max-width:850px){
+  .dispatch{padding:15px}
+  #conflicts>div{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:12px}
+  #conflicts span:nth-child(3){text-align:center}
+  #conflicts span:nth-child(5){grid-column:2/4}
+  #conflicts button{font-size:12px;padding:4px}
+}
 </style></head>
 <body>
 <header><div class="wrap bar">
@@ -188,6 +205,12 @@ dialog form{display:inline-block}
 <div class="summary"><div><strong id="served"></strong> <span id="total"></span></div><p id="delta"></p>
 <button id="risk">Test extra spacing ↗</button></div>
 <p id="explain"></p>
+<section class="dispatch" aria-labelledby="dispatch-title">
+  <div class="kicker">REPLAY DELAYS / RESERVATION CONFLICTS</div>
+  <h2 id="dispatch-title">Which flight blocked the gate?</h2>
+  <p id="dispatch-note">Select either flight to open the replay at its arrival. Overlap includes the required gate clearance.</p>
+  <div id="conflicts"></div>
+</section>
 <div class="listhead"><h2>Flight manifest</h2><span id="count"></span>
   <label><input type="checkbox" id="remote"> Remote only</label>
   <button id="schedule">Schedule CSV ↓</button>
@@ -363,6 +386,23 @@ function sample() {
   ].join('\n'));
 }
 
+// Frozen plans are ordered by actual arrival. Only earlier admitted flights
+// can occupy a reservation. A flight sent remote cannot block a later one.
+function conflictTrail(frozen,gap) {
+  const last=new Map(), conflicts=[];
+  for (const f of frozen.flights) {
+    if (f.reason==='conflict') {
+      const blocker=last.get(f.booked);
+      if (!blocker || blocker.end+gap<=f.start) throw Error('Missing occupied gate');
+      conflicts.push({flight:f.id,gate:f.booked,blocker:blocker.id,arrival:f.start,
+        release:blocker.end+gap,minutes:blocker.end+gap-f.start,
+        clearanceOnly:blocker.end<=f.start});
+    }
+    if (f.gate) last.set(f.gate,f);
+  }
+  return conflicts;
+}
+
 
 
 // Same delay draws for every policy. Reserved slack affects planning only.
@@ -531,8 +571,46 @@ function manifest() {
   get('count').textContent=visible.length+' OF '+rows.length;
 }
 
+function drawConflicts() {
+  const board=get('conflicts');
+  board.replaceChildren();
+  const trail=conflictTrail(plans.frozen,gap);
+  if (!trail.length) {
+    board.textContent='All reserved gates were free when their flights arrived.';
+    return;
+  }
+  function inspectFlight(id) {
+    const button=document.createElement('button');
+    button.textContent=id;
+    button.setAttribute('aria-label','Inspect '+id+' in the delay replay');
+    button.onclick=()=>{
+      mode='frozen';
+      selected=id;
+      get('remote').checked=false;
+      render(true);
+      get('delay').focus();
+      tell(id+' selected in the delay replay. '+get('reason').textContent);
+    };
+    return button;
+  }
+  for (const item of trail) {
+    const line=document.createElement('div');
+    const gate=document.createElement('strong');
+    gate.textContent='A'+item.gate;
+    const time=document.createElement('span');
+    time.textContent=clock(item.arrival)+' → '+clock(item.release);
+    const length=document.createElement('b');
+    length.textContent=item.minutes+' min';
+    const why=document.createElement('span');
+    why.textContent=item.clearanceOnly?'Clearing after':'Occupied by';
+    line.append(gate,inspectFlight(item.flight),why,inspectFlight(item.blocker),time,length);
+    board.append(line);
+  }
+}
+
 function render(move=false) {
   plans=compare(rows,gates,gap);
+  drawConflicts();
   const result=plans[mode];
   const low=Math.min(...rows.map(f=>f.start));
   const high=Math.max(...rows.map(f=>f.end+f.delay+gap));
